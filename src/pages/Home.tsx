@@ -1,240 +1,90 @@
 import { Link } from 'react-router-dom';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import {
-  GitBranch,
-  Clock,
-  Grid3x3,
-  Heart,
-  FileText,
-  BookOpen,
-  Activity,
-  ArrowRight
-} from 'lucide-react';
+import { ArrowRight, CheckCircle2, FlaskConical, Stethoscope, ListChecks, Calculator } from 'lucide-react';
+import { LESSONS } from '@/data/lessons';
+import { QUESTIONS } from '@/data/questions';
+import { useProgress } from '@/lib/progress';
+import { cn } from '@/lib/utils';
 
-const features = [
-  {
-    title: 'Organ Propagation Graph',
-    description: 'Visualize how dysfunction in one organ cascades to others through physiological pathways',
-    icon: GitBranch,
-    path: '/propagation',
-    color: 'text-blue-500'
-  },
-  {
-    title: 'Timeline Simulator',
-    description: 'Watch organ failures evolve over time from sepsis → ARDS → AKI → DIC',
-    icon: Clock,
-    path: '/timeline',
-    color: 'text-green-500'
-  },
-  {
-    title: 'Multi-Organ Matrix',
-    description: 'Monitor all organ systems simultaneously with real-time physiological updates',
-    icon: Grid3x3,
-    path: '/matrix',
-    color: 'text-purple-500'
-  },
-  {
-    title: 'Organ Modules',
-    description: 'Deep dive into individual organ systems and their failure mechanisms',
-    icon: Heart,
-    path: '/organs',
-    color: 'text-red-500'
-  },
-  {
-    title: 'Case Engine',
-    description: 'Practice with branching clinical scenarios and make real-time decisions',
-    icon: FileText,
-    path: '/cases',
-    color: 'text-yellow-500'
-  },
-  {
-    title: 'Assessment Hub',
-    description: 'Test your knowledge with MCQs and clinical reasoning exercises',
-    icon: BookOpen,
-    path: '/assessment',
-    color: 'text-orange-500'
-  }
-];
+function PathMap() {
+  const done = useProgress((s) => s.lessonsDone);
+  // two rows of four, snake path
+  const pos = LESSONS.map((_, i) => {
+    const row = Math.floor(i / 4);
+    const col = row === 0 ? i % 4 : 3 - (i % 4);
+    return { x: 80 + col * 160, y: 60 + row * 130 };
+  });
+  const d = pos.map((p, i) => (i === 0 ? `M ${p.x} ${p.y}` : i === 4 ? `C ${pos[3].x + 80} ${pos[3].y}, ${p.x + 80} ${p.y}, ${p.x} ${p.y}` : `L ${p.x} ${p.y}`)).join(' ');
+  return (
+    <svg viewBox="0 0 640 250" className="w-full" role="img" aria-label="Learning path">
+      <path d={d} fill="none" stroke="hsl(var(--border))" strokeWidth={4} />
+      <path d={d} fill="none" stroke="hsl(var(--primary))" strokeWidth={2} className="flow-dash" opacity={0.7} />
+      {LESSONS.map((l, i) => (
+        <Link key={l.slug} to={`/learn/${l.slug}`}>
+          <g className="cursor-pointer">
+            <circle cx={pos[i].x} cy={pos[i].y} r={30} fill="hsl(var(--card))" stroke={l.color} strokeWidth={done[l.slug] ? 4 : 2} />
+            <text x={pos[i].x} y={pos[i].y + 6} textAnchor="middle" fontSize={18} fontWeight={700} fill={l.color}>{done[l.slug] ? '✓' : l.n}</text>
+            <text x={pos[i].x} y={pos[i].y + 48} textAnchor="middle" fontSize={12} className="fill-foreground">{l.title}</text>
+          </g>
+        </Link>
+      ))}
+    </svg>
+  );
+}
 
 export default function Home() {
+  const done = useProgress((s) => s.lessonsDone);
+  const qs = useProgress((s) => s.questions);
+  const nDone = LESSONS.filter((l) => done[l.slug]).length;
+  const next = LESSONS.find((l) => !done[l.slug]) ?? LESSONS[0];
+  const right = QUESTIONS.filter((q) => qs[q.id]?.lastCorrect).length;
   return (
-    <div className="space-y-8">
-      {/* Hero Section */}
-      <div className="flex flex-col items-center space-y-4 text-center">
-        <div className="space-y-2">
-          <div className="flex items-center justify-center space-x-2 mb-4">
-            <Activity className="h-12 w-12 text-primary" />
+    <div className="space-y-10">
+      <section className="grid items-center gap-8 lg:grid-cols-[1fr_1.2fr]">
+        <div className="space-y-4">
+          <h1 className="text-4xl font-bold leading-tight md:text-5xl">How one failing organ pulls down the rest</h1>
+          <p className="text-lg text-muted-foreground">Shock, sepsis, ARDS, AKI, DIC and the liver in critical illness, taught with living models you can push, break and fix. Current to the 2026 Surviving Sepsis Campaign, SOFA-2, Phoenix, the Global ARDS definition and PALICC-2.</p>
+          <div className="flex flex-wrap gap-3">
+            <Link to={`/learn/${next.slug}`} className="btn-primary">{nDone ? 'Continue' : 'Start'}: {next.title}<ArrowRight className="h-4 w-4" /></Link>
+            <Link to="/lab" className="btn-outline">Open the cascade lab</Link>
           </div>
-          <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl">
-            Systems Pathophysiology
-          </h1>
-          <p className="mx-auto max-w-[700px] text-muted-foreground md:text-xl">
-            Master organ failure progression through interactive simulations and mechanistic understanding
-          </p>
+          <div className="flex gap-6 text-sm text-muted-foreground">
+            <span><b className="num text-foreground">{nDone}</b>/{LESSONS.length} lessons</span>
+            <span><b className="num text-foreground">{right}</b>/{QUESTIONS.length} questions right</span>
+          </div>
         </div>
-        <div className="flex flex-wrap justify-center gap-2">
-          <Badge>Mobile-First</Badge>
-          <Badge>Offline-Ready</Badge>
-          <Badge>Dark Mode</Badge>
-          <Badge>Evidence-Based</Badge>
-        </div>
-      </div>
+        <div className="panel p-4"><PathMap /></div>
+      </section>
 
-      {/* Key Concepts */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Why Systems Pathophysiology?</CardTitle>
-          <CardDescription>
-            Understanding organ failure progression is critical for clinical reasoning
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <div className="space-y-2">
-              <h3 className="font-semibold text-primary">Interconnected Systems</h3>
-              <p className="text-sm text-muted-foreground">
-                Organs don't fail in isolation. Understand the cascades, feedback loops, and compensatory mechanisms.
-              </p>
-            </div>
-            <div className="space-y-2">
-              <h3 className="font-semibold text-primary">Timeline-Based Learning</h3>
-              <p className="text-sm text-muted-foreground">
-                See how quickly sepsis progresses to ARDS, AKI develops, and DIC emerges over hours and days.
-              </p>
-            </div>
-            <div className="space-y-2">
-              <h3 className="font-semibold text-primary">Clinical Reasoning</h3>
-              <p className="text-sm text-muted-foreground">
-                Predict next steps, anticipate complications, and understand when compensations fail.
-              </p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Features Grid */}
-      <div>
-        <h2 className="text-2xl font-bold mb-6">Explore Interactive Tools</h2>
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {features.map((feature) => {
-            const Icon = feature.icon;
-            return (
-              <Card key={feature.path} className="relative overflow-hidden transition-all hover:shadow-lg">
-                <CardHeader>
-                  <div className="flex items-start justify-between">
-                    <Icon className={`h-8 w-8 ${feature.color}`} />
-                  </div>
-                  <CardTitle className="text-xl">{feature.title}</CardTitle>
-                  <CardDescription>{feature.description}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Link to={feature.path}>
-                    <Button variant="outline" className="w-full group">
-                      Explore
-                      <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    </Button>
-                  </Link>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Learning Pathways */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Common Organ Failure Cascades</CardTitle>
-          <CardDescription>
-            Learn these high-yield pathophysiology patterns
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <div className="flex items-center space-x-3 p-3 rounded-lg bg-secondary/50">
-              <div className="flex-1">
-                <p className="font-medium">Sepsis → ARDS → AKI → DIC</p>
-                <p className="text-sm text-muted-foreground">
-                  The classic multi-organ failure cascade from systemic inflammation
-                </p>
-              </div>
-              <Badge variant="outline">Essential</Badge>
-            </div>
-            <div className="flex items-center space-x-3 p-3 rounded-lg bg-secondary/50">
-              <div className="flex-1">
-                <p className="font-medium">Cardiogenic Shock → Hepatic Congestion → AKI</p>
-                <p className="text-sm text-muted-foreground">
-                  How cardiac failure propagates to liver and kidneys
-                </p>
-              </div>
-              <Badge variant="outline">High-Yield</Badge>
-            </div>
-            <div className="flex items-center space-x-3 p-3 rounded-lg bg-secondary/50">
-              <div className="flex-1">
-                <p className="font-medium">Massive Transfusion → Hypocalcemia → Coagulopathy</p>
-                <p className="text-sm text-muted-foreground">
-                  Metabolic consequences of trauma resuscitation
-                </p>
-              </div>
-              <Badge variant="outline">Advanced</Badge>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Target Learners */}
-      <Card>
-        <CardHeader>
-          <CardTitle>For All Levels</CardTitle>
-          <CardDescription>
-            From medical students to attending clinicians
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="p-3 rounded-lg border border-border">
-              <p className="font-semibold">MS2-MS4</p>
-              <p className="text-xs text-muted-foreground">Build foundational understanding</p>
-            </div>
-            <div className="p-3 rounded-lg border border-border">
-              <p className="font-semibold">Residents</p>
-              <p className="text-xs text-muted-foreground">ICU/ED reasoning practice</p>
-            </div>
-            <div className="p-3 rounded-lg border border-border">
-              <p className="font-semibold">Fellows</p>
-              <p className="text-xs text-muted-foreground">Advanced pathophysiology</p>
-            </div>
-            <div className="p-3 rounded-lg border border-border">
-              <p className="font-semibold">Attendings</p>
-              <p className="text-xs text-muted-foreground">Teaching & review</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Get Started */}
-      <div className="flex flex-col items-center space-y-4 text-center p-8 rounded-lg bg-primary/10 border border-primary/20">
-        <h2 className="text-2xl font-bold">Ready to Master Organ Failure Progression?</h2>
-        <p className="text-muted-foreground max-w-[600px]">
-          Start with the Organ Propagation Graph to visualize system interactions,
-          then progress to the Timeline Simulator for dynamic learning.
-        </p>
-        <div className="flex flex-wrap gap-4 justify-center">
-          <Link to="/propagation">
-            <Button size="lg">
-              Start Learning
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </Button>
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          { to: '/lab', icon: FlaskConical, title: 'Cascade lab', text: 'Run septic, cardiogenic or hemorrhagic shock hour by hour and watch organs fail in sequence.' },
+          { to: '/cases', icon: Stethoscope, title: 'Bedside cases', text: 'Four branching cases, from a 4-year-old in septic shock to a trauma bay.' },
+          { to: '/quiz', icon: ListChecks, title: 'Question bank', text: `${QUESTIONS.length} questions with reasoning and sources; tracks what you have mastered.` },
+          { to: '/tools', icon: Calculator, title: 'Scores', text: 'SOFA-2, Phoenix, ISTH DIC, SIC, KDIGO, OI/OSI, FENa and PBW, with the reason for each point.' },
+        ].map((c) => (
+          <Link key={c.to} to={c.to} className="panel group p-5 transition-colors hover:border-primary/60">
+            <c.icon className="h-6 w-6 text-primary" />
+            <div className="mt-3 font-semibold">{c.title}</div>
+            <p className="mt-1 text-sm text-muted-foreground">{c.text}</p>
           </Link>
-          <Link to="/cases">
-            <Button size="lg" variant="outline">
-              Practice Cases
-            </Button>
-          </Link>
+        ))}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Lessons</h2>
+        <div className="grid gap-3 md:grid-cols-2">
+          {LESSONS.map((l) => (
+            <Link key={l.slug} to={`/learn/${l.slug}`} className="panel group flex gap-4 p-4 transition-colors hover:border-primary/60">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={{ background: `${l.color}22`, color: l.color }}><l.icon className="h-5 w-5" /></div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2"><span className="font-semibold">{l.n}. {l.title}</span>{done[l.slug] && <CheckCircle2 className="h-4 w-4 text-emerald-400" />}</div>
+                <p className={cn('mt-0.5 text-sm text-muted-foreground')}>{l.blurb}</p>
+                <div className="mt-1 text-xs text-muted-foreground">{l.minutes} min</div>
+              </div>
+            </Link>
+          ))}
         </div>
-      </div>
+      </section>
     </div>
   );
 }

@@ -1,41 +1,32 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { useEffect } from 'react';
-import { useStore } from './store/useStore';
-import Layout from './components/Layout';
-import Home from './pages/Home';
-import PropagationGraph from './pages/PropagationGraph';
-import TimelineSimulator from './pages/TimelineSimulator';
-import OrganMatrix from './pages/OrganMatrix';
-import OrganModules from './pages/OrganModules';
-import CaseEngine from './pages/CaseEngine';
-import Assessment from './pages/Assessment';
-import Glossary from './pages/Glossary';
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import Layout from '@/components/Layout';
+import Home from '@/pages/Home';
+import LessonPage from '@/pages/LessonPage';
 
-function App() {
-  const { initializeSimulation } = useStore();
+const CascadeLab = lazy(() => import('@/pages/CascadeLab'));
+const Cases = lazy(() => import('@/pages/Cases'));
+const Quiz = lazy(() => import('@/pages/Quiz'));
+const Tools = lazy(() => import('@/pages/Tools'));
+const Sources = lazy(() => import('@/pages/Sources'));
 
-  useEffect(() => {
-    // Initialize simulation with default state on app load
-    initializeSimulation();
-  }, [initializeSimulation]);
-
+export default function App() {
   return (
-    <Router>
-      <Routes>
-        <Route path="/" element={<Layout />}>
-          <Route index element={<Home />} />
-          <Route path="propagation" element={<PropagationGraph />} />
-          <Route path="timeline" element={<TimelineSimulator />} />
-          <Route path="matrix" element={<OrganMatrix />} />
-          <Route path="organs" element={<OrganModules />} />
-          <Route path="organs/:organId" element={<OrganModules />} />
-          <Route path="cases" element={<CaseEngine />} />
-          <Route path="assessment" element={<Assessment />} />
-          <Route path="glossary" element={<Glossary />} />
-        </Route>
-      </Routes>
-    </Router>
+    <BrowserRouter>
+      <Suspense fallback={<div className="p-8 text-muted-foreground">Loading…</div>}>
+        <Routes>
+          <Route path="/" element={<Layout />}>
+            <Route index element={<Home />} />
+            <Route path="learn/:slug" element={<LessonPage />} />
+            <Route path="lab" element={<CascadeLab />} />
+            <Route path="cases" element={<Cases />} />
+            <Route path="quiz" element={<Quiz />} />
+            <Route path="tools" element={<Tools />} />
+            <Route path="sources" element={<Sources />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
   );
 }
-
-export default App;
