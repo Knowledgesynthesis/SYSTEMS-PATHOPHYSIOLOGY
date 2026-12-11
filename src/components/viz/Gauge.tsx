@@ -1,5 +1,7 @@
 import { cn } from '@/lib/utils';
 
+const SHORT: Record<string, string> = { Respiratory: 'Lungs', Cardiovascular: 'Heart', Hemostasis: 'Clotting', Coagulation: 'Clotting', Neurologic: 'Brain' };
+
 /** Segmented organ ring: each organ is an arc; fill = points / max. */
 export function OrganRing({ organs, max = 4, total, totalLabel = 'total', size = 220 }: { organs: { name: string; pts: number; color: string }[]; max?: number; total: number; totalLabel?: string; size?: number }) {
   const cx = 110, cy = 110, r = 84, w = 22;
@@ -7,7 +9,7 @@ export function OrganRing({ organs, max = 4, total, totalLabel = 'total', size =
   const gap = 4;
   const seg = 360 / n;
   return (
-    <svg viewBox="0 0 220 220" width={size} height={size} className="mx-auto max-w-full" role="img" aria-label={`Score ${total}`}>
+    <svg viewBox="-24 -4 268 228" width={size * 268 / 220} height={size * 228 / 220} className="mx-auto h-auto max-w-full" role="img" aria-label={`Score ${total}`}>
       {organs.map((o, i) => {
         const a0 = i * seg + gap / 2 - 90;
         const a1 = (i + 1) * seg - gap / 2 - 90;
@@ -20,7 +22,7 @@ export function OrganRing({ organs, max = 4, total, totalLabel = 'total', size =
             <path d={arc(cx, cy, r, a0, a1)} stroke="hsl(var(--secondary))" strokeWidth={w} fill="none" />
             {o.pts > 0 && <path d={arc(cx, cy, r, a0, af)} stroke={o.color} strokeWidth={w} fill="none" style={{ transition: 'all .4s' }} />}
             <text x={cx + r * Math.cos((mid * Math.PI) / 180)} y={cy + r * Math.sin((mid * Math.PI) / 180) + 4} textAnchor="middle" fontSize={12} fontWeight={700} fill="white">{o.pts}</text>
-            <text x={lx} y={ly + 3} textAnchor="middle" fontSize={8.5} className="fill-muted-foreground">{o.name.slice(0, 5)}</text>
+            <text x={lx} y={ly + 3} textAnchor="middle" fontSize={10} className="fill-muted-foreground">{SHORT[o.name] ?? o.name}</text>
           </g>
         );
       })}
