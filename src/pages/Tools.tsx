@@ -1,4 +1,4 @@
-import { Section } from '@/components/kit';
+import { Cite, Section } from '@/components/kit';
 import { DicCalc, KdigoCalc, OxyIndexCalc, PbwCalc, PhoenixCalc, Sofa2Calc, UrineIndexCalc } from '@/components/calculators';
 
 const THRESHOLDS: [string, string, string][] = [
@@ -29,7 +29,7 @@ export default function Tools() {
       <Section title="Key thresholds" id="thresholds">
         <div className="panel overflow-x-auto">
           <table className="w-full text-sm">
-            <tbody>{THRESHOLDS.map(([a, b]) => <tr key={a} className="border-b border-border/60 last:border-0"><td className="p-3 font-medium">{a}</td><td className="p-3 text-muted-foreground">{b}</td></tr>)}</tbody>
+            <tbody>{THRESHOLDS.map(([a, b, c]) => <tr key={a} className="border-b border-border/60 last:border-0"><td className="p-3 align-top font-medium">{a}</td><td className="p-3 text-muted-foreground">{b} <Cite ids={[c]} /></td></tr>)}</tbody>
           </table>
         </div>
       </Section>
